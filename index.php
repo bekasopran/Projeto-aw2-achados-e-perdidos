@@ -1,7 +1,9 @@
 <?php
 require "conexao.php";
 
-$resultado = $conexao->query("SELECT * FROM objetos");
+$resultado = $conexao->query(
+    "SELECT * FROM objetos WHERE SITUACAO = 'Aguardando retirada'"
+);
 ?>
 
 <!DOCTYPE html>
@@ -15,28 +17,35 @@ $resultado = $conexao->query("SELECT * FROM objetos");
 
 <h1>Achados e Perdidos</h1>
 
-<input type="text" id="pesquisa" placeholder="Pesquisar">
+<input type="text" id="pesquisa" placeholder="Pesquisar objeto">
 <button id="btnPesquisar">Pesquisar</button>
 
 <table>
-    <tr>
-        <th>Nome</th>
-        <th>Descrição</th>
-        <th>Categoria</th>
-        <th>Local</th>
-        <th>Data</th>
-        <th>Situação</th>
-    </tr>
+    <thead>
+        <tr>
+            <th>Foto</th>
+            <th>Nome</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Local encontrado</th>
+            <th>Data</th>
+        </tr>
+    </thead>
 
     <tbody id="tabelaObjetos">
     <?php while ($objeto = $resultado->fetch_assoc()) { ?>
         <tr>
-            <td><?php echo $objeto["NOME"]; ?></td>
-            <td><?php echo $objeto["DESCRICAO"]; ?></td>
-            <td><?php echo $objeto["CATEGORIA"]; ?></td>
-            <td><?php echo $objeto["LOCAL_ENCONTRADO"]; ?></td>
-            <td><?php echo $objeto["DATA_ENCONTRADO"]; ?></td>
-            <td><?php echo $objeto["SITUACAO"]; ?></td>
+            <td>
+                <?php if ($objeto["FOTO"] != "") { ?>
+                    <img src="fotos/<?php echo htmlspecialchars($objeto["FOTO"]); ?>" width="80">
+                <?php } ?>
+            </td>
+
+            <td><?php echo htmlspecialchars($objeto["NOME"]); ?></td>
+            <td><?php echo htmlspecialchars($objeto["DESCRICAO"]); ?></td>
+            <td><?php echo htmlspecialchars($objeto["CATEGORIA"]); ?></td>
+            <td><?php echo htmlspecialchars($objeto["LOCAL_ENCONTRADO"]); ?></td>
+            <td><?php echo htmlspecialchars($objeto["DATA_ENCONTRADO"]); ?></td>
         </tr>
     <?php } ?>
     </tbody>

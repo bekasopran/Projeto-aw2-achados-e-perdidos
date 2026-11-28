@@ -1,4 +1,4 @@
-CREATE DATABASE achados_perdidos;
+CREATE DATABASE IF NOT EXISTS achados_perdidos;
 
 USE achados_perdidos;
 
@@ -10,5 +10,5 @@ CREATE TABLE objetos (
     LOCAL_ENCONTRADO VARCHAR(100),
     DATA_ENCONTRADO DATE,
     FOTO VARCHAR(255),
-    SITUACAO VARCHAR(20) DEFAULT 'Encontrado'
+    SITUACAO VARCHAR(30) DEFAULT 'Aguardando retirada'
 );
