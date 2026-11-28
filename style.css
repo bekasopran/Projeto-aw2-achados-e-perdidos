@@ -13,7 +13,7 @@ main {
     margin: 20px;
 }
 
-input, button {
+input, select, button {
     padding: 5px;
 }
 
@@ -32,4 +32,3 @@ th, td {
     padding: 8px;
     text-align: left;
 }
-

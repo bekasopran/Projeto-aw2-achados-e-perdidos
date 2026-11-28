@@ -1,68 +1,52 @@
+<?php
+require "conexao.php";
+
+$resultado = $conexao->query("SELECT * FROM objetos");
+?>
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Achados e Perdidos</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <header>
-        <h1>Achados e Perdidos</h1>
-        <p>Consulte os objetos encontrados e procure pelo seu!</p>
-    </header>
+<h1>Achados e Perdidos</h1>
 
-    <main>
+<input type="text" id="pesquisa" placeholder="Pesquisar">
+<button id="btnPesquisar">Pesquisar</button>
 
-        <section class="busca">
-            <h2>Encontre seu objeto</h2>
+<table>
+    <tr>
+        <th>Nome</th>
+        <th>Descrição</th>
+        <th>Categoria</th>
+        <th>Local</th>
+        <th>Data</th>
+        <th>Situação</th>
+    </tr>
 
-            <input
-                type="text"
-                id="pesquisa"
-                placeholder="Digite o nome do objeto..."
-            >
+    <tbody id="tabelaObjetos">
+    <?php while ($objeto = $resultado->fetch_assoc()) { ?>
+        <tr>
+            <td><?php echo $objeto["NOME"]; ?></td>
+            <td><?php echo $objeto["DESCRICAO"]; ?></td>
+            <td><?php echo $objeto["CATEGORIA"]; ?></td>
+            <td><?php echo $objeto["LOCAL_ENCONTRADO"]; ?></td>
+            <td><?php echo $objeto["DATA_ENCONTRADO"]; ?></td>
+            <td><?php echo $objeto["SITUACAO"]; ?></td>
+        </tr>
+    <?php } ?>
+    </tbody>
+</table>
 
-            <button type="button" id="btnPesquisar">
-                Pesquisar
-            </button>
-        </section>
+<p><a href="cadastrar.php">Cadastrar objeto</a></p>
+<p><a href="admin.php">Administrar objetos</a></p>
 
-        <section class="lista-objetos">
-
-            <h2>Lista de objetos encontrados</h2>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Objeto</th>
-                        <th>Descrição</th>
-                        <th>Categoria</th>
-                        <th>Local encontrado</th>
-                        <th>Data</th>
-                        <th>Situação</th>
-                    </tr>
-                </thead>
-
-                <tbody id="tabelaObjetos">
-                    <!-- Os objetos serão exibidos aqui -->
-                </tbody>
-            </table>
-
-        </section>
-
-    </main>
-
-    <footer>
-        <p>Projeto Achados e Perdidos - 2026</p>
-    </footer>
-
-    <script src="script.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="script.js"></script>
 
 </body>
 </html>
