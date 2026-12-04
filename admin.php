@@ -2,7 +2,6 @@
 require "conexao.php";
 
 if (isset($_POST["ajax"])) {
-
     $id = (int) $_POST["id"];
     $situacao = $_POST["situacao"];
 
@@ -16,9 +15,7 @@ if (isset($_POST["ajax"])) {
 }
 
 if (isset($_POST["excluir"])) {
-
     $id = (int) $_POST["id"];
-
     $conexao->query("DELETE FROM objetos WHERE ID = $id");
 
     header("Location: admin.php");
@@ -26,7 +23,6 @@ if (isset($_POST["excluir"])) {
 }
 
 if (isset($_POST["salvar"])) {
-
     $id = (int) $_POST["id"];
     $nome = $_POST["nome"];
     $descricao = $_POST["descricao"];
@@ -38,51 +34,11 @@ if (isset($_POST["salvar"])) {
         $categoria = $_POST["outra_categoria"];
     }
 
-    if ($_FILES["foto"]["name"] != "") {
+    $sql = "UPDATE objetos SET NOME=?, DESCRICAO=?, CATEGORIA=?,
+            LOCAL_ENCONTRADO=?, DATA_ENCONTRADO=? WHERE ID=?";
 
-        $extensao = strtolower(pathinfo($_FILES["foto"]["name"], PATHINFO_EXTENSION));
-
-        if (in_array($extensao, ["jpg", "jpeg", "png", "webp"])) {
-
-            $foto = time() . "." . $extensao;
-
-            move_uploaded_file(
-                $_FILES["foto"]["tmp_name"],
-                "fotos/" . $foto
-            );
-
-            $sql = "UPDATE objetos SET
-            NOME = ?, DESCRICAO = ?, CATEGORIA = ?,
-            LOCAL_ENCONTRADO = ?, DATA_ENCONTRADO = ?, FOTO = ?
-            WHERE ID = ?";
-
-            $stmt = $conexao->prepare($sql);
-            $stmt->bind_param(
-                "ssssssi",
-                $nome, $descricao, $categoria,
-                $local, $data, $foto, $id
-            );
-
-        } else {
-            echo "Formato de foto inválido.";
-            exit;
-        }
-
-    } else {
-
-        $sql = "UPDATE objetos SET
-        NOME = ?, DESCRICAO = ?, CATEGORIA = ?,
-        LOCAL_ENCONTRADO = ?, DATA_ENCONTRADO = ?
-        WHERE ID = ?";
-
-        $stmt = $conexao->prepare($sql);
-        $stmt->bind_param(
-            "sssssi",
-            $nome, $descricao, $categoria,
-            $local, $data, $id
-        );
-    }
-
+    $stmt = $conexao->prepare($sql);
+    $stmt->bind_param("sssssi", $nome, $descricao, $categoria, $local, $data, $id);
     $stmt->execute();
 
     header("Location: admin.php");
@@ -92,13 +48,8 @@ if (isset($_POST["salvar"])) {
 $editar = null;
 
 if (isset($_GET["editar"])) {
-
     $id = (int) $_GET["editar"];
-
-    $resultadoEditar = $conexao->query(
-        "SELECT * FROM objetos WHERE ID = $id"
-    );
-
+    $resultadoEditar = $conexao->query("SELECT * FROM objetos WHERE ID = $id");
     $editar = $resultadoEditar->fetch_assoc();
 }
 
@@ -118,74 +69,53 @@ $resultado = $conexao->query("SELECT * FROM objetos");
 
 <?php if ($editar != null) { ?>
 
-<h2>Editar objeto</h2>
+    <h2>Editar objeto</h2>
 
-<form method="POST" enctype="multipart/form-data">
+    <form method="POST">
+        <input type="hidden" name="id" value="<?php echo $editar["ID"]; ?>">
 
-    <input type="hidden" name="id"
-    value="<?php echo $editar["ID"]; ?>">
+        Nome:
+        <input type="text" name="nome" value="<?php echo htmlspecialchars($editar["NOME"]); ?>" required>
+        <br><br>
 
-    Nome:
-    <input name="nome"
-    value="<?php echo htmlspecialchars($editar["NOME"]); ?>" required>
-    <br><br>
+        Descrição:
+        <input type="text" name="descricao" value="<?php echo htmlspecialchars($editar["DESCRICAO"]); ?>" required>
+        <br><br>
 
-    Descrição:
-    <input name="descricao"
-    value="<?php echo htmlspecialchars($editar["DESCRICAO"]); ?>" required>
-    <br><br>
+        Categoria:
+        <select name="categoria">
+            <?php
+            $categorias = ["Eletrônico", "Material escolar", "Documento", "Roupa", "Acessório"];
 
-    Categoria:
-    <select name="categoria">
-        <?php
-        $categorias = ["Eletrônico", "Material escolar", "Documento", "Roupa", "Acessório"];
-
-        foreach ($categorias as $categoria) {
-            if ($editar["CATEGORIA"] == $categoria) {
-                echo "<option selected>$categoria</option>";
-            } else {
-                echo "<option>$categoria</option>";
+            foreach ($categorias as $categoria) {
+                $selecionada = ($editar["CATEGORIA"] == $categoria) ? "selected" : "";
+                echo "<option $selecionada>$categoria</option>";
             }
-        }
-        ?>
 
-        <option value="Outro"
-        <?php if (!in_array($editar["CATEGORIA"], $categorias)) echo "selected"; ?>>
-            Outro
-        </option>
-    </select>
-    <br><br>
+            $outroSelecionado = !in_array($editar["CATEGORIA"], $categorias) ? "selected" : "";
+            ?>
 
-    Se escolheu "Outro", escreva:
-    <input name="outra_categoria"
-    value="<?php echo htmlspecialchars($editar["CATEGORIA"]); ?>">
-    <br><br>
+            <option value="Outro" <?php echo $outroSelecionado; ?>>Outro</option>
+        </select>
+        <br><br>
 
-    Local encontrado:
-    <input name="local"
-    value="<?php echo htmlspecialchars($editar["LOCAL_ENCONTRADO"]); ?>" required>
-    <br><br>
+        Se escolheu "Outro", escreva:
+        <input type="text" name="outra_categoria"
+            value="<?php echo !in_array($editar["CATEGORIA"], $categorias) ? htmlspecialchars($editar["CATEGORIA"]) : ""; ?>">
+        <br><br>
 
-    Data:
-    <input type="date" name="data"
-    value="<?php echo $editar["DATA_ENCONTRADO"]; ?>" required>
-    <br><br>
+        Local encontrado:
+        <input type="text" name="local" value="<?php echo htmlspecialchars($editar["LOCAL_ENCONTRADO"]); ?>" required>
+        <br><br>
 
-    Foto atual:
-    <?php if ($editar["FOTO"] != "") { ?>
-        <img src="fotos/<?php echo htmlspecialchars($editar["FOTO"]); ?>" width="80">
-    <?php } ?>
-    <br>
+        Data:
+        <input type="date" name="data" value="<?php echo $editar["DATA_ENCONTRADO"]; ?>" required>
+        <br><br>
 
-    Nova foto:
-    <input type="file" name="foto" accept="image/*">
-    <br><br>
+        <button name="salvar">Salvar edição</button>
+    </form>
 
-    <button name="salvar">Salvar edição</button>
-
-</form>
-
-<a href="admin.php">Cancelar</a>
+    <p><a href="admin.php">Cancelar</a></p>
 
 <?php } ?>
 
@@ -194,7 +124,6 @@ $resultado = $conexao->query("SELECT * FROM objetos");
 <table>
     <thead>
         <tr>
-            <th>Foto</th>
             <th>Nome</th>
             <th>Situação</th>
             <th>Ações</th>
@@ -202,48 +131,38 @@ $resultado = $conexao->query("SELECT * FROM objetos");
     </thead>
 
     <tbody>
-    <?php while ($objeto = $resultado->fetch_assoc()) { ?>
-        <tr>
-            <td>
-                <?php if ($objeto["FOTO"] != "") { ?>
-                    <img src="fotos/<?php echo htmlspecialchars($objeto["FOTO"]); ?>" width="60">
-                <?php } ?>
-            </td>
+        <?php while ($objeto = $resultado->fetch_assoc()) { ?>
+            <tr>
+                <td><?php echo htmlspecialchars($objeto["NOME"]); ?></td>
 
-            <td><?php echo htmlspecialchars($objeto["NOME"]); ?></td>
+                <td>
+                    <select class="situacao">
+                        <option value="Aguardando retirada"
+                            <?php if ($objeto["SITUACAO"] == "Aguardando retirada") echo "selected"; ?>>
+                            Aguardando retirada
+                        </option>
 
-            <td>
-                <select class="situacao">
-                    <option value="Aguardando retirada"
-                    <?php if ($objeto["SITUACAO"] == "Aguardando retirada") echo "selected"; ?>>
-                        Aguardando retirada
-                    </option>
+                        <option value="Devolvido"
+                            <?php if ($objeto["SITUACAO"] == "Devolvido") echo "selected"; ?>>
+                            Devolvido
+                        </option>
+                    </select>
 
-                    <option value="Devolvido"
-                    <?php if ($objeto["SITUACAO"] == "Devolvido") echo "selected"; ?>>
-                        Devolvido
-                    </option>
-                </select>
+                    <button class="btnSituacao" data-id="<?php echo $objeto["ID"]; ?>">
+                        Alterar
+                    </button>
+                </td>
 
-                <button class="btnSituacao"
-                data-id="<?php echo $objeto["ID"]; ?>">
-                    Alterar
-                </button>
-            </td>
+                <td>
+                    <a href="admin.php?editar=<?php echo $objeto["ID"]; ?>">Editar</a>
 
-            <td>
-                <a href="admin.php?editar=<?php echo $objeto["ID"]; ?>">
-                    Editar</a>
-
-                <form method="POST" style="display:inline;">
-                    <input type="hidden" name="id"
-                    value="<?php echo $objeto["ID"]; ?>">
-
-                    <button name="excluir">Excluir</button>
-                </form>
-            </td>
-        </tr>
-    <?php } ?>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="id" value="<?php echo $objeto["ID"]; ?>">
+                        <button name="excluir">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+        <?php } ?>
     </tbody>
 </table>
 

@@ -23,7 +23,6 @@ $resultado = $conexao->query(
 <table>
     <thead>
         <tr>
-            <th>Foto</th>
             <th>Nome</th>
             <th>Descrição</th>
             <th>Categoria</th>
@@ -33,21 +32,15 @@ $resultado = $conexao->query(
     </thead>
 
     <tbody id="tabelaObjetos">
-    <?php while ($objeto = $resultado->fetch_assoc()) { ?>
-        <tr>
-            <td>
-                <?php if ($objeto["FOTO"] != "") { ?>
-                    <img src="fotos/<?php echo htmlspecialchars($objeto["FOTO"]); ?>" width="80">
-                <?php } ?>
-            </td>
-
-            <td><?php echo htmlspecialchars($objeto["NOME"]); ?></td>
-            <td><?php echo htmlspecialchars($objeto["DESCRICAO"]); ?></td>
-            <td><?php echo htmlspecialchars($objeto["CATEGORIA"]); ?></td>
-            <td><?php echo htmlspecialchars($objeto["LOCAL_ENCONTRADO"]); ?></td>
-            <td><?php echo htmlspecialchars($objeto["DATA_ENCONTRADO"]); ?></td>
-        </tr>
-    <?php } ?>
+        <?php while ($objeto = $resultado->fetch_assoc()) { ?>
+            <tr>
+                <td><?php echo htmlspecialchars($objeto["NOME"]); ?></td>
+                <td><?php echo htmlspecialchars($objeto["DESCRICAO"]); ?></td>
+                <td><?php echo htmlspecialchars($objeto["CATEGORIA"]); ?></td>
+                <td><?php echo htmlspecialchars($objeto["LOCAL_ENCONTRADO"]); ?></td>
+                <td><?php echo htmlspecialchars($objeto["DATA_ENCONTRADO"]); ?></td>
+            </tr>
+        <?php } ?>
     </tbody>
 </table>
 

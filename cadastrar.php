@@ -2,46 +2,22 @@
 require "conexao.php";
 
 if (isset($_POST["cadastrar"])) {
-
     $nome = $_POST["nome"];
     $descricao = $_POST["descricao"];
     $categoria = $_POST["categoria"];
     $local = $_POST["local"];
     $data = $_POST["data"];
-    $situacao = "Aguardando retirada";
-    $foto = "";
 
     if ($categoria == "Outro") {
         $categoria = $_POST["outra_categoria"];
     }
 
-    if ($_FILES["foto"]["name"] != "") {
-
-        $extensao = strtolower(pathinfo($_FILES["foto"]["name"], PATHINFO_EXTENSION));
-
-        if (in_array($extensao, ["jpg", "jpeg", "png", "webp"])) {
-
-            $foto = time() . "." . $extensao;
-
-            move_uploaded_file(
-                $_FILES["foto"]["tmp_name"],
-                "fotos/" . $foto
-            );
-        }
-    }
-
     $sql = "INSERT INTO objetos
-    (NOME, DESCRICAO, CATEGORIA, LOCAL_ENCONTRADO,
-    DATA_ENCONTRADO, FOTO, SITUACAO)
-    VALUES (?, ?, ?, ?, ?, ?, ?)";
+            (NOME, DESCRICAO, CATEGORIA, LOCAL_ENCONTRADO, DATA_ENCONTRADO)
+            VALUES (?, ?, ?, ?, ?)";
 
     $stmt = $conexao->prepare($sql);
-    $stmt->bind_param(
-        "sssssss",
-        $nome, $descricao, $categoria, $local,
-        $data, $foto, $situacao
-    );
-
+    $stmt->bind_param("sssss", $nome, $descricao, $categoria, $local, $data);
     $stmt->execute();
 
     header("Location: cadastrar.php?sucesso=1");
@@ -60,14 +36,11 @@ if (isset($_POST["cadastrar"])) {
 
 <h1>Cadastrar objeto</h1>
 
-<?php
-if (isset($_GET["sucesso"])) {
-    echo "<p>Objeto cadastrado!</p>";
-}
-?>
+<?php if (isset($_GET["sucesso"])) { ?>
+    <p>Objeto cadastrado!</p>
+<?php } ?>
 
-<form method="POST" enctype="multipart/form-data">
-
+<form method="POST">
     Nome:
     <input type="text" name="nome" required>
     <br><br>
@@ -99,15 +72,10 @@ if (isset($_GET["sucesso"])) {
     <input type="date" name="data" required>
     <br><br>
 
-    Foto:
-    <input type="file" name="foto" accept="image/*">
-    <br><br>
-
     <button name="cadastrar">Cadastrar</button>
-
 </form>
 
-<a href="index.php">Voltar</a>
+<p><a href="index.php">Voltar</a></p>
 
 </body>
 </html>
